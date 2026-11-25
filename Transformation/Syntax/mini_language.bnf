@@ -1,0 +1,149 @@
+USE_LR_PARSER
+
+program
+
+(* ============================================================ *)
+(*                       CORE PROGRAM ELEMENTS                  *)
+(* ============================================================ *)
+
+<program> ::= <statementList> .
+
+
+<statementList> ::= <statement> <statementList>
+                  | .
+
+
+<block> ::= "{" <statementList> "}" .
+
+
+(* ============================================================ *)
+(*                          STATEMENTS                          *)
+(* ============================================================ *)
+
+<statement> ::= <declaration> ";"
+              | <assignment> ";"
+              | <incDec> ";"
+              | <printStatement> ";"
+              | <ifStatement>
+              | <whileStatement>
+              | <forStatement>
+              | <block> .
+
+
+(* ============================================================ *)
+(*                    DECLARATIONS AND TYPES                    *)
+(* ============================================================ *)
+
+<declaration> ::= <type> id .
+
+<type> ::= "int"
+         | "bool" .
+
+
+(* ============================================================ *)
+(*                 ASSIGNMENT AND INCREMENT                     *)
+(* ============================================================ *)
+
+<assignment> ::= id ":=" <expr> .
+
+<incDec> ::= "++" id
+           | "--" id
+           | id "++"
+           | id "--" .
+
+
+(* ============================================================ *)
+(*                       PRINT STATEMENT                       *)
+(* ============================================================ *)
+
+<printStatement> ::= "print" "(" <expr> ")" .
+
+
+(* ============================================================ *)
+(*                      CONDITIONALS AND LOOPS                  *)
+(* ============================================================ *)
+
+<ifStatement> ::= "if" "(" <expr> ")" <block>
+                | "if" "(" <expr> ")" <block> "else" <block>
+                | "if" "(" <expr> ")" <block> "else" <ifStatement> .
+
+<whileStatement> ::= "while" "(" <expr> ")" <block> .
+
+<forStatement> ::= "for" "(" <assignment> ";" <expr> ";" <forUpdate> ")" <block> .
+
+<forUpdate> ::= <assignment>
+              | <incDec> .
+
+
+(* ============================================================ *)
+(*                         EXPRESSIONS                          *)
+(* ============================================================ *)
+
+(* Level 8: Logical OR *)
+
+<expr> ::= <expr> "or" <andExpr>
+         | <andExpr> .
+
+
+(* Level 7: Logical AND *)
+
+<andExpr> ::= <andExpr> "and" <eqExpr>
+            | <eqExpr> .
+
+
+(* Level 6: Equality *)
+
+<eqExpr> ::= <eqExpr> "=" <relExpr>
+           | <eqExpr> "!=" <relExpr>
+           | <relExpr> .
+
+
+(* Level 5: Relational *)
+
+<relExpr> ::= <addExpr> "<" <addExpr>
+            | <addExpr> ">" <addExpr>
+            | <addExpr> .
+
+
+(* Level 4: Addition and Subtraction *)
+
+<addExpr> ::= <addExpr> "+" <mulExpr>
+            | <addExpr> "-" <mulExpr>
+            | <mulExpr> .
+
+
+(* Level 3: Multiplication, Division, and Modulus *)
+
+<mulExpr> ::= <mulExpr> "*" <unaryExpr>
+            | <mulExpr> "div" <unaryExpr>
+            | <mulExpr> "mod" <unaryExpr>
+            | <unaryExpr> .
+
+
+(* Level 2: Unary Operators *)
+
+<unaryExpr> ::= "-" <unaryExpr>
+              | "not" <unaryExpr>
+              | <powExpr> .
+
+
+(* Level 1: Exponentiation *)
+
+<powExpr> ::= <primary> "^" <powExpr>
+            | <primary> .
+
+
+(* ============================================================ *)
+(*                      PRIMARY EXPRESSIONS                    *)
+(* ============================================================ *)
+
+<primary> ::= integer
+            | "true"
+            | "false"
+            | id
+            | "(" <expr> ")"
+            | "|" <expr> "|"
+            | "++" id
+            | "--" id
+            | id "++"
+            | id "--" .
