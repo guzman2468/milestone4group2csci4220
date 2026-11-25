@@ -1,0 +1,1 @@
+for m4, we care about the semantics.sml, typecheck.sml, and model.sml files, that is where most of the work will be done. read through the comments as some i added and others were already there as a part of the default domain template that was provided.
