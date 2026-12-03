@@ -38,6 +38,70 @@ val initialModel = ( []:env, 0:loc, []:store )
 
 (* here is where we would add accessEnv, accessStore, updateEnv, updateStore *)
 (* getType, getLoc, as well as any other helper functions *)
+ 
+(* return next available location in memory *)
+
+fun new (_, counter:loc, _) = counter
+
+
+(* adds a new id to the environment *)
+fun updateEnv (id, idType, loc, (env:env, counter:loc, store:store)) =
+    (
+        (id, idType, loc)::env,
+        counter + 1,
+        store
+    )
+
+
+(* inserts or updates a value in the store *)
+fun updateStore (loc, value, (env:env, counter:loc, store:store)) =
+    let
+        fun update [] = [(loc, value)]
+          | update ((currentLoc, currentValue)::remaining) =
+                if currentLoc = loc then
+                    (loc, value)::remaining
+                else
+                    (currentLoc, currentValue)::update remaining
+    in
+        (env, counter, update store)
+    end
+
+
+(* get the type and loc of an id *)
+fun accessEnv (id, (env:env, _:loc, _:store)) =
+    let
+        fun search [] =
+                (* subject to change idk if this is entire correct for error handling *)
+                raise Fail("Undeclared identifier: " ^ id)
+          | search ((currentId, idType, loc)::remaining) =
+                if currentId = id then
+                    (idType, loc)
+                else
+                    search remaining
+    in
+        search env
+    end
+
+
+(* get the value stored at a specified loc *)
+fun accessStore (loc, (_:env, _:loc, store:store)) =
+    let
+        fun search [] =
+                (* subject to change idk if this is entire correct for error handling *)
+                raise Fail("Uninitialized memory location")
+          | search ((currentLoc, value)::remaining) =
+                if currentLoc = loc then
+                    value
+                else
+                    search remaining
+    in
+        search store
+    end
+
+
+fun getLoc (_:types, loc:loc) = loc
+
+fun getType (idType:types, _:loc) = idType
 
 
 (* =========================================================================================================== *)
