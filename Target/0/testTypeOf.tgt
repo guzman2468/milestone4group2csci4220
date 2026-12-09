@@ -1,0 +1,101 @@
+print(5);
+print(0);
+print(true);
+print(false);
+print(x);
+print(y);
+print((5));
+print((true));
+print(|5|);
+print(|-5|);
+print(|true|);
+print(++x);
+print(--x);
+print(x++);
+print(x--);
+print(++y);
+print(--y);
+print(y++);
+print(y--);
+
+print(2 ^ 3);
+print(2 ^ true);
+print(true ^ 3);
+print(true ^ false);
+print(2 ^ 3 ^ 2);
+
+print(-5);
+print(-true);
+print(not true);
+print(not false);
+print(not 5);
+
+print(5 * 3);
+print(5 * true);
+print(true * 3);
+print(true * false);
+print(10 div 2);
+print(10 div true);
+print(true div 2);
+print(true div false);
+print(10 mod 3);
+print(10 mod true);
+print(true mod 3);
+print(true mod false);
+
+print(5 + 3);
+print(5 + true);
+print(true + 3);
+print(true + false);
+print(5 - 3);
+print(5 - true);
+print(true - 3);
+print(true - false);
+
+print(5 < 3);
+print(5 < true);
+print(true < 3);
+print(true < false);
+print(5 > 3);
+print(5 > true);
+print(true > 3);
+print(true > false);
+
+print(5 = 3);
+print(true = false);
+print(5 = true);
+print(true = 5);
+print(5 != 3);
+print(true != false);
+print(5 != true);
+print(true != 5);
+
+print(true and false);
+print(true and 5);
+print(5 and true);
+print(5 and 3);
+
+print(true or false);
+print(true or 5);
+print(5 or true);
+print(5 or 3);
+
+print(5 + 3 * 2);
+print((5 + 3) * 2);
+print((5 + 3) > 2);
+print((5 < 3) and true);
+print((5 > 3) or false);
+print(not (5 = 3));
+print(x + x);
+print(x + y);
+print(y and y);
+print(x and y);
+print(++x + x--);
+print((5 + true) * 2);
+print((5 + true) = (3 + false));
+print((5 + true) != (3 + false));
+print(not (5 + true));
+print((5 + true));
+print(|5 + true|);
+print((5 + true) and false);
+print((5 + true) or true);
