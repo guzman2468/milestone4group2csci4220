@@ -258,6 +258,210 @@ fun typeOf (itree(inode("expr", _),
   | typeOf( itree(inode(x_root,_), children),_) = raise General.Fail("\n\nIn typeOf root = " ^ x_root ^ "\n\n")
 
   | typeOf _ = raise Fail("Error in Model.typeOf - this should never occur");
+
+(* WIP TypeChecker implementation*)
+fun typeCheck(itree(inode("program", _), [stmt_list]), m) =
+      typeCheck(stmt_list, m)
+
+  | typeCheck(itree(inode("stmt_list", _), [statement, stmt_list]), m) =
+      let
+        val m1 = typeCheck(statement, m)
+        val m2 = typeCheck(stmt_list, m1)
+      in
+        m2
+      end
+
+  | typeCheck(itree(inode("stmt_list", _), [statement]), m) =
+      typeCheck(statement, m)
+
+  | typeCheck(itree(inode("declaration", _),
+                    [itree(inode("type", _), [itree(inode("int", _), [])]),
+                     id]), m) =
+      updateEnv(getLeaf(id), INT, new(), m)
+
+  | typeCheck(itree(inode("declaration", _),
+                    [itree(inode("type", _), [itree(inode("bool", _), [])]),
+                     id]), m) =
+      updateEnv(getLeaf(id), BOOL, new(), m)
+
+  | typeCheck(itree(inode("assignment", _),
+                    [id, itree(inode(":=", _), []), expr]), m) =
+      let
+        val t1 = typeOf(expr, m)
+        val t2 = getType(accessEnv(getLeaf(id), m))
+      in
+        if t1 = t2 andalso t1 <> ERROR then
+          m
+        else
+          raise model_error
+      end
+
+  | typeCheck(itree(inode("incDec", _),
+                    [itree(inode("++", _), []), id]), m) =
+      if getType(accessEnv(getLeaf(id), m)) = INT then
+        m
+      else
+        raise model_error
+
+  | typeCheck(itree(inode("incDec", _),
+                    [itree(inode("--", _), []), id]), m) =
+      if getType(accessEnv(getLeaf(id), m)) = INT then
+        m
+      else
+        raise model_error
+
+  | typeCheck(itree(inode("incDec", _),
+                    [id, itree(inode("++", _), [])]), m) =
+      if getType(accessEnv(getLeaf(id), m)) = INT then
+        m
+      else
+        raise model_error
+
+  | typeCheck(itree(inode("incDec", _),
+                    [id, itree(inode("--", _), [])]), m) =
+      if getType(accessEnv(getLeaf(id), m)) = INT then
+        m
+      else
+        raise model_error
+
+  | typeCheck(itree(inode("print", _),
+                    [itree(inode("print", _), []),
+                     itree(inode("(", _), []),
+                     expr,
+                     itree(inode(")", _), [])]), m) =
+      let
+        val t1 = typeOf(expr, m)
+      in
+        if t1 = INT orelse t1 = BOOL then
+          m
+        else
+          raise model_error
+      end
+
+  | typeCheck(itree(inode("ifStatement", _),
+                    [itree(inode("if", _), []),
+                     itree(inode("(", _), []),
+                     expr,
+                     itree(inode(")", _), []),
+                     block]), m) =
+      if typeOf(expr, m) = BOOL then
+        (typeCheck(block, m); m)
+      else
+        raise model_error
+
+  | typeCheck(itree(inode("ifStatement", _),
+                    [itree(inode("if", _), []),
+                     itree(inode("(", _), []),
+                     expr,
+                     itree(inode(")", _), []),
+                     block1,
+                     itree(inode("else", _), []),
+                     block2]), m) =
+      if typeOf(expr, m) = BOOL then
+        (typeCheck(block1, m);
+         typeCheck(block2, m);
+         m)
+      else
+        raise model_error
+
+  | typeCheck(itree(inode("ifStatement", _),
+                    [itree(inode("if", _), []),
+                     itree(inode("(", _), []),
+                     expr,
+                     itree(inode(")", _), []),
+                     block,
+                     itree(inode("else", _), []),
+                     ifStatement]), m) =
+      if typeOf(expr, m) = BOOL then
+        (typeCheck(block, m);
+         typeCheck(ifStatement, m);
+         m)
+      else
+        raise model_error
+
+  | typeCheck(itree(inode("whileStatement", _),
+                    [itree(inode("while", _), []),
+                     itree(inode("(", _), []),
+                     expr,
+                     itree(inode(")", _), []),
+                     block]), m) =
+      if typeOf(expr, m) = BOOL then
+        (typeCheck(block, m); m)
+      else
+        raise model_error
+
+  | typeCheck(itree(inode("forStatement", _),
+                    [itree(inode("for", _), []),
+                     itree(inode("(", _), []),
+                     assignment,
+                     itree(inode(";", _), []),
+                     expr,
+                     itree(inode(";", _), []),
+                     forUpdate,
+                     itree(inode(")", _), []),
+                     block]), m) =
+      let
+        val m1 = typeCheck(assignment, m)
+        val t1 = typeOf(expr, m1)
+      in
+        if t1 = BOOL then
+          (typeCheck(block, m1);
+           typeCheck(forUpdate, m1);
+           m1)
+        else
+          raise model_error
+      end
+
+  | typeCheck(itree(inode("forUpdate", _), [assignment]), m) =
+      typeCheck(assignment, m)
+
+  | typeCheck(itree(inode("forUpdate", _), [incDec]), m) =
+      typeCheck(incDec, m)
+
+  | typeCheck(itree(inode("block", _),
+                    [itree(inode("{", _), []),
+                     stmt_list,
+                     itree(inode("}", _), [])]), m) =
+      (typeCheck(stmt_list, m); m)
+
+  | typeCheck(itree(inode("block", _),
+                    [itree(inode("{", _), []),
+                     itree(inode("}", _), [])]), m) =
+      m
+
+  | typeCheck(itree(inode("statement", _), [declaration,
+                    itree(inode(";", _), [])]), m) =
+      typeCheck(declaration, m)
+
+  | typeCheck(itree(inode("statement", _), [assignment,
+                    itree(inode(";", _), [])]), m) =
+      typeCheck(assignment, m)
+
+  | typeCheck(itree(inode("statement", _), [incDec,
+                    itree(inode(";", _), [])]), m) =
+      typeCheck(incDec, m)
+
+  | typeCheck(itree(inode("statement", _), [printStatement,
+                    itree(inode(";", _), [])]), m) =
+      typeCheck(printStatement, m)
+
+  | typeCheck(itree(inode("statement", _), [ifStatement]), m) =
+      typeCheck(ifStatement, m)
+
+  | typeCheck(itree(inode("statement", _), [whileStatement]), m) =
+      typeCheck(whileStatement, m)
+
+  | typeCheck(itree(inode("statement", _), [forStatement]), m) =
+      typeCheck(forStatement, m)
+
+  | typeCheck(itree(inode("statement", _), [block]), m) =
+      typeCheck(block, m)
+
+  | typeCheck(itree(inode(x_root, _), children), _) =
+      raise General.Fail("\n\nIn typeCheck root = " ^ x_root ^ "\n\n")
+
+  | typeCheck _ =
+      raise Fail("Error in Model.typeCheck - this should never occur")
 (* =========================================================================================================== *)  
 end (* struct *)
 (* =========================================================================================================== *)
