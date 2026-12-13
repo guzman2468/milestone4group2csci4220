@@ -1,0 +1,16 @@
+int x;
+x := 5;
+print(x++);
+print(x);
+print(++x);
+print(x--);
+print(--x);
+x++;
+++x;
+print(x);
+x--;
+--x;
+print(x);
+int y;
+y := x++ + x;
+print(y);
