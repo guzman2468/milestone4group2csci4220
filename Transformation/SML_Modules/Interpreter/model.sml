@@ -37,9 +37,9 @@ type store = (loc * denotable_value) list
 val initialModel = ( []:env, 0:loc, []:store )
 
 
-(* Exception infrastructure (Notes 12, p28). runtime_error is raised when a program cannot continue running
+(* Exception infrastructure (lecture: Modeling Program State). runtime_error is raised when a program cannot continue running
    (for example an undeclared variable or a variable used before it has a value). model_error is raised by
-   the type checker when a type error is found (semantics_120 Type Checker slides). *)
+   the type checker when a type error is found (lecture: A Denotational-style Type Checker). *)
 exception runtime_error;
 exception model_error;
 
@@ -128,7 +128,7 @@ fun deallocate (counter:loc, store:store) =
 
 
 (* ------------------------------------------------------------------------------------------- *)
-(* Functions for inspecting the program state (Notes 12, p30 and Notes 13.1, p1)               *)
+(* Functions for inspecting the program state (lecture: Modeling Program State)                *)
 (* ------------------------------------------------------------------------------------------- *)
 
 fun typeToString BOOL  = "bool"

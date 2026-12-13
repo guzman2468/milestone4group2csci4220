@@ -75,8 +75,8 @@ fun toInt (Integer v) = v
 fun toBool (Boolean b) = b
   | toBool (Integer _) = error "\nError: expected a Boolean value\n"
 
-(* exp(base, power) computes base ^ power for a power of 0 or more (semantics_080 slide 11: operations like
-   exponent can be implemented in our semantic language) *)
+(* exp(base, power) computes base ^ power for a power of 0 or more (lecture: Denotational Semantics for
+   Arithmetic Expressions, operations like exponent can be implemented in our semantic language) *)
 fun exp (base, 0) = 1
   | exp (base, power) =
         if power < 0 then error "\nError: negative exponent\n"
@@ -90,12 +90,13 @@ fun T( itree(inode("type",_), [ itree(inode("int",_), []) ]) )  = INT
 
 (* =========================================================================================================== *)
 (* E' : parse_expression * model -> denotable_value * model                                                   *)
-(* The model is returned because ++ and -- have side effects (Notes 9, p1). Operands are always evaluated      *)
-(* left to right, m0 -> m1 -> m2.                                                                              *)
+(* The model is returned because ++ and -- have side effects (lecture: Denotational Semantics for Arithmetic   *)
+(* Expressions). Operands are always evaluated left to right, m0 -> m1 -> m2.                                  *)
 (* =========================================================================================================== *)
 
 (* For <expr> and its 2 rules. "or" is short-circuited: if the left side is true the right side is not
-   evaluated (professor's M2 solution and feedback, Notes 7.3 p3, SOS rule "true orelse t -> true") *)
+   evaluated (professor's M2 solution and feedback, lecture: Parameter Passing and Evaluation, and the
+   rule "true orelse t -> true" from the SOS lecture) *)
 fun E'( itree(inode("expr",_), [ expr1, itree(inode("or",_), []), andExpr1 ]), m0 ) =
         let
             val (result1, m1) = E'( expr1, m0 )
@@ -107,7 +108,7 @@ fun E'( itree(inode("expr",_), [ expr1, itree(inode("or",_), []), andExpr1 ]), m
   | E'( itree(inode("expr",_), [ andExpr1 ]), m0 ) = E'( andExpr1, m0 )
 
   (* For <andExpr> and its 2 rules. "and" is short-circuited: if the left side is false the right side is
-     not evaluated (SOS rule "false andalso t -> false") *)
+     not evaluated (rule "false andalso t -> false" from the SOS lecture) *)
   | E'( itree(inode("andExpr",_), [ andExpr1, itree(inode("and",_), []), eqExpr1 ]), m0 ) =
         let
             val (result1, m1) = E'( andExpr1, m0 )
@@ -246,7 +247,7 @@ fun E'( itree(inode("expr",_), [ expr1, itree(inode("or",_), []), andExpr1 ]), m
   (* For <primary> and its 10 rules *)
 
   (* INTEGER: all leaves of the parse tree are strings, so the string is converted to an int
-     (Notes 7.3, p20) *)
+     (lecture: Denotational Semantics for Arithmetic Expressions) *)
   | E'( itree(inode("primary",_), [ integer1 as itree(inode("integer",_), _) ]), m0 ) =
         let
             val num = valOf( Int.fromString( getLeaf(integer1) ) )
@@ -321,7 +322,7 @@ fun E'( itree(inode("expr",_), [ expr1, itree(inode("or",_), []), andExpr1 ]), m
   | E'( itree(inode("primary",_), [ itree(inode("(",_), []), expr1, itree(inode(")",_), []) ]), m0 ) =
         E'( expr1, m0 )
 
-  (* absolute value uses Int.abs from the Standard Basis (Notes 12, p21) *)
+  (* absolute value uses Int.abs from the Standard Basis (lecture: The Standard Basis) *)
   | E'( itree(inode("primary",_), [ itree(inode("|",_), []), expr1, itree(inode("|",_), []) ]), m0 ) =
         let
             val (result1, m1) = E'( expr1, m0 )
@@ -338,7 +339,7 @@ fun E'( itree(inode("expr",_), [ expr1, itree(inode("or",_), []), andExpr1 ]), m
 (* =========================================================================================================== *)
 (* M : parse_expression * model -> model                                                                       *)
 (* Mfor is the helper from Milestone 2 section 2.9 that repeats the for loop. M and Mfor call each other, so    *)
-(* they are declared together with "and" (Notes 12, p10).                                                      *)
+(* they are declared together with "and" (lecture: Datatypes).                                                *)
 (* =========================================================================================================== *)
 
 (* 2.1 Program *)
@@ -357,7 +358,7 @@ fun M( itree(inode("program",_), [ statementList1 ]), m0 ) = M( statementList1, 
   | M( itree(inode("statementList",_), []), m0 ) = m0
 
   (* 2.3 Declarations. new(m0) gives the next unused location (the counter), and updateEnv moves the
-     counter forward (Notes 13.1, p1) *)
+     counter forward (lecture: Modeling Program State) *)
   | M( itree(inode("declaration",_), [ type1, id ]), m0 ) =
         let
             val m1 = updateEnv( getLeaf(id), T(type1), new(m0), m0 )
@@ -453,7 +454,7 @@ fun M( itree(inode("program",_), [ statementList1 ]), m0 ) = M( statementList1, 
         M( incDec1, m0 )
 
   (* 2.10 Blocks. The environment from before the block is restored and the updated store is kept
-     (Notes 8, p17). The locations of the block's own variables are given back with deallocate, so the
+     (lecture: Scope). The locations of the block's own variables are given back with deallocate, so the
      store does not grow every time a block runs. *)
   | M( itree(inode("block",_), [ itree(inode("{",_), []), statementList1, itree(inode("}",_), []) ]),
        (env0, counter0, s0) ) =
