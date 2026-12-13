@@ -251,7 +251,7 @@ fun typeOf (itree(inode("expr", _),
     
   | typeOf( itree(inode(x_root,_), children),_) = raise General.Fail("\n\nIn typeOf root = " ^ x_root ^ "\n\n")
 
-  | typeOf _ = raise Fail("Error in Model.typeOf - this should never occur");
+  | typeOf _ = raise Fail("Error in TypeChecker.typeOf - this should never occur");
 
 (* typeCheck: one equation for each grammar rule, following our Assignment 3 equations.
    The type checker only uses the environment (and the counter, so new locations are handed out the same

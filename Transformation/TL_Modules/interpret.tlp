@@ -6,7 +6,7 @@ module BasicView(precision = 0, verbosity=0)
 
 // ===========================================================================
 strategy main:   
-    // this code requires the start symbol of your grammar to be: prog
+    // this code requires the start symbol of your grammar to be: program
     <program>_in 
     -> 
     <program>_in
