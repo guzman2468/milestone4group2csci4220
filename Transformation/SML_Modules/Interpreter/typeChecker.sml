@@ -270,8 +270,9 @@ fun typeCheck(itree(inode("program", _), [statementList1]), m0) =
         m2
       end
 
-  (* <statementList> ::= epsilon  (in the parse tree this is a statementList node with no children) *)
-  | typeCheck(itree(inode("statementList", _), []), m0) =
+  (* <statementList> ::= epsilon. In the TL parse tree the empty statement list is a statementList node
+     whose only child is an empty "" leaf, so any statementList that is not the rule above is epsilon. *)
+  | typeCheck(itree(inode("statementList", _), _), m0) =
       m0
 
   (* <declaration> ::= <type> id  with  <type> ::= "int" *)

@@ -354,8 +354,9 @@ fun M( itree(inode("program",_), [ statementList1 ]), m0 ) = M( statementList1, 
             m2
         end
 
-  (* epsilon: a statementList node with no children *)
-  | M( itree(inode("statementList",_), []), m0 ) = m0
+  (* epsilon. In the TL parse tree the empty statement list is a statementList node whose only child is an
+     empty "" leaf, so any statementList that is not the rule above is epsilon. *)
+  | M( itree(inode("statementList",_), _), m0 ) = m0
 
   (* 2.3 Declarations. new(m0) gives the next unused location (the counter), and updateEnv moves the
      counter forward (lecture: Modeling Program State) *)
