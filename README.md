@@ -19,7 +19,7 @@ prints the final program state (environment, counter, store).
 | test_typeerror.tgt | type checker catches a bool := int | type check FAILED (model_error) |
 | test_runtimeerror.tgt | variable used before it has a value | 1, then accessStore error (runtime_error) |
 | test_dividebyzero.tgt | division by zero | 1, then division by zero error (runtime_error) |
-| testTypeOf.tgt | Alejandro's typeOf test lines (uses undeclared x and y and has type errors on purpose) | stops in the type checker |
+| testTypeOf.tgt | expected output of various typeOf uses | stops in the type checker |
 
 The final program state of three_x_plus_1 only has sum and sum2 in the store, which shows the locations
 used inside blocks are given back when a block ends (no memory leak).
