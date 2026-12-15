@@ -1,0 +1,5 @@
+int x;
+bool b;
+x := 5;
+b := x + 1;
+print(b);

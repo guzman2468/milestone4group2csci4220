@@ -36,6 +36,15 @@ type store = (loc * denotable_value) list
    incremented. *)
 val initialModel = ( []:env, 0:loc, []:store )
 
+
+(* Exception infrastructure (lecture: Modeling Program State). runtime_error is raised when a program cannot continue running
+   (for example an undeclared variable or a variable used before it has a value). model_error is raised by
+   the type checker when a type error is found (lecture: A Denotational-style Type Checker). *)
+exception runtime_error;
+exception model_error;
+
+fun error msg = ( print msg; raise runtime_error );
+
 (* here is where we would add accessEnv, accessStore, updateEnv, updateStore *)
 (* getType, getLoc, as well as any other helper functions *)
  
@@ -71,8 +80,7 @@ fun updateStore (loc, value, (env:env, counter:loc, store:store)) =
 fun accessEnv (id, (env:env, _:loc, _:store)) =
     let
         fun search [] =
-                (* subject to change idk if this is entire correct for error handling *)
-                raise Fail("Undeclared identifier: " ^ id)
+                error("\nError: accessEnv " ^ id ^ " not found (variable was not declared)\n")
           | search ((currentId, idType, loc)::remaining) =
                 if currentId = id then
                     (idType, loc)
@@ -87,8 +95,7 @@ fun accessEnv (id, (env:env, _:loc, _:store)) =
 fun accessStore (loc, (_:env, _:loc, store:store)) =
     let
         fun search [] =
-                (* subject to change idk if this is entire correct for error handling *)
-                raise Fail("Uninitialized memory location")
+                error("\nError: accessStore location " ^ Int.toString loc ^ " has no value (variable used before it was assigned)\n")
           | search ((currentLoc, value)::remaining) =
                 if currentLoc = loc then
                     value
@@ -102,6 +109,56 @@ fun accessStore (loc, (_:env, _:loc, store:store)) =
 fun getLoc (_:types, loc:loc) = loc
 
 fun getType (idType:types, _:loc) = idType
+
+
+(* When a block ends, the locations of the variables declared inside the block can no longer be reached
+   (the environment goes back to env0). This removes those store entries so the store does not keep growing
+   (no memory leak). Every location at or above the counter from before the block belongs to the block. *)
+fun deallocate (counter:loc, store:store) =
+    let
+        fun keep [] = []
+          | keep ((currentLoc, currentValue)::remaining) =
+                if currentLoc < counter then
+                    (currentLoc, currentValue)::keep remaining
+                else
+                    keep remaining
+    in
+        keep store
+    end
+
+
+(* ------------------------------------------------------------------------------------------- *)
+(* Functions for inspecting the program state (lecture: Modeling Program State)                *)
+(* ------------------------------------------------------------------------------------------- *)
+
+fun typeToString BOOL  = "bool"
+  | typeToString INT   = "integer"
+  | typeToString ERROR = "error"
+
+(* negative integers are shown with "-" (the minus sign of our language) instead of SML's "~" *)
+fun valueToString (Integer v) = if v < 0 then "-" ^ Int.toString(~v) else Int.toString v
+  | valueToString (Boolean b) = Bool.toString b
+
+fun envEntryToString (id, t, loc) =
+    "(" ^ id ^ ", " ^ typeToString t ^ ", " ^ Int.toString loc ^ ")"
+
+fun storeEntryToString (loc, value) =
+    "(" ^ Int.toString loc ^ ", " ^ valueToString value ^ ")"
+
+fun showEnv [] = print "\n"
+  | showEnv (entry::env) = ( print("\n" ^ envEntryToString entry); showEnv env )
+
+fun showStore [] = print "\n"
+  | showStore (entry::store) = ( print("\n" ^ storeEntryToString entry); showStore store )
+
+fun printModel (env:env, counter:loc, store:store) =
+    (
+        print "\n environment:";
+        showEnv env;
+        print("\n counter: " ^ Int.toString counter ^ "\n");
+        print "\n store:";
+        showStore store
+    )
 
 
 (* =========================================================================================================== *)
